@@ -199,6 +199,5 @@ class ArctyxStudio < Formula
 end
 EOF
 
-chmod +x "$root/Formula/arctyx.rb" "$root/Formula/arctyx-studio.rb" || true
 echo "Wrote Formula/arctyx.rb for $arctyx_tag"
 echo "Wrote Formula/arctyx-studio.rb for $studio_tag"

@@ -33,11 +33,11 @@ jobs:
       - name: Install and test Arctyx
         run: |
           set -euo pipefail
-          brew install --formula ./Formula/arctyx.rb
-          brew test arctyx
+          brew install karutoh/tap/arctyx
+          brew test karutoh/tap/arctyx
 
       - name: Install Arctyx Studio
         run: |
           set -euo pipefail
-          brew install --formula ./Formula/arctyx-studio.rb
-          brew test arctyx-studio
+          brew install karutoh/tap/arctyx-studio
+          brew test karutoh/tap/arctyx-studio
