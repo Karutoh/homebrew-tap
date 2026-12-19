@@ -28,6 +28,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Formula/arctyx.rb Formula/arctyx-studio.rb
-          git commit -m "Update formulae from the latest Arctyx and Studio releases."
+          git add Formula/arctyx-studio.rb
+          git commit -m "Update the Studio formula from the latest release."
           git push

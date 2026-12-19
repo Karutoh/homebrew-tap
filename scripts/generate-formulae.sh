@@ -27,16 +27,8 @@ download_unix() {
 	gh release download -R "$repo" --dir "$dest" "$@"
 }
 
-arctyx_tag=$(latest_tag Karutoh/Arctyx)
 studio_tag=$(latest_tag Karutoh/ArctyxStudio)
-arctyx_version=${arctyx_tag#v}
 studio_version=${studio_tag#v}
-
-download_unix Karutoh/Arctyx "$work/arctyx" \
-	-p arctyx-linux-x64.tar.gz \
-	-p arctyx-linux-aarch64.tar.gz \
-	-p arctyx-macos-arm64.tar.gz \
-	-p arctyx-macos-x64.tar.gz
 
 download_unix Karutoh/ArctyxStudio "$work/studio" \
 	-p arctyx-studio-linux-x64.tar.gz \
@@ -44,90 +36,10 @@ download_unix Karutoh/ArctyxStudio "$work/studio" \
 	-p arctyx-studio-macos-arm64.tar.gz \
 	-p arctyx-studio-macos-x64.tar.gz
 
-arctyx_linux_x64=$(sha_of "$work/arctyx/arctyx-linux-x64.tar.gz")
-arctyx_linux_arm=$(sha_of "$work/arctyx/arctyx-linux-aarch64.tar.gz")
-arctyx_macos_arm=$(sha_of "$work/arctyx/arctyx-macos-arm64.tar.gz")
-arctyx_macos_x64=$(sha_of "$work/arctyx/arctyx-macos-x64.tar.gz")
 studio_linux_x64=$(sha_of "$work/studio/arctyx-studio-linux-x64.tar.gz")
 studio_linux_arm=$(sha_of "$work/studio/arctyx-studio-linux-aarch64.tar.gz")
 studio_macos_arm=$(sha_of "$work/studio/arctyx-studio-macos-arm64.tar.gz")
 studio_macos_x64=$(sha_of "$work/studio/arctyx-studio-macos-x64.tar.gz")
-
-cat > "$root/Formula/arctyx.rb" <<EOF
-class Arctyx < Formula
-  desc "Compiler and linker for the Arctyx language"
-  homepage "https://github.com/Karutoh/Arctyx"
-  version "$arctyx_version"
-  license "GPL-3.0-only"
-
-  livecheck do
-    url :homepage
-    strategy :github_latest
-  end
-
-  on_macos do
-    on_arm do
-      url "https://github.com/Karutoh/Arctyx/releases/download/$arctyx_tag/arctyx-macos-arm64.tar.gz"
-      sha256 "$arctyx_macos_arm"
-    end
-    on_intel do
-      url "https://github.com/Karutoh/Arctyx/releases/download/$arctyx_tag/arctyx-macos-x64.tar.gz"
-      sha256 "$arctyx_macos_x64"
-    end
-  end
-
-  on_linux do
-    on_arm do
-      url "https://github.com/Karutoh/Arctyx/releases/download/$arctyx_tag/arctyx-linux-aarch64.tar.gz"
-      sha256 "$arctyx_linux_arm"
-    end
-    on_intel do
-      url "https://github.com/Karutoh/Arctyx/releases/download/$arctyx_tag/arctyx-linux-x64.tar.gz"
-      sha256 "$arctyx_linux_x64"
-    end
-  end
-
-  def install
-    cd "arctyx" if File.directory?("arctyx") && !File.exist?("ArctyxTools")
-    libexec.install Dir["*"]
-    (bin/"ArctyxTools").write <<~SH
-      #!/bin/bash
-      set -euo pipefail
-      root="#{opt_libexec}"
-      has_heap=0
-      for arg in "\$@"; do
-        if [[ "\$arg" == "--heap" ]]; then
-          has_heap=1
-        fi
-      done
-      if [[ "\$has_heap" -eq 0 ]]; then
-        exec "\$root/ArctyxTools" --heap "\$root/std/Heap" "\$@"
-      fi
-      exec "\$root/ArctyxTools" "\$@"
-    SH
-  end
-
-  def caveats
-    <<~EOS
-      Plugins and the heap unit stay in:
-        #{opt_libexec}
-      If --heap is omitted, ArctyxTools uses:
-        #{opt_libexec}/std/Heap
-    EOS
-  end
-
-  test do
-    (testpath/"ok.arc").write <<~ARC
-      UInt_8 Main(const Char_8 *args)
-      {
-        Return 0
-      }
-    ARC
-    system bin/"ArctyxTools", testpath/"ok.arc", testpath/"ok"
-    system testpath/"ok"
-  end
-end
-EOF
 
 cat > "$root/Formula/arctyx-studio.rb" <<EOF
 class ArctyxStudio < Formula
@@ -199,5 +111,4 @@ class ArctyxStudio < Formula
 end
 EOF
 
-echo "Wrote Formula/arctyx.rb for $arctyx_tag"
 echo "Wrote Formula/arctyx-studio.rb for $studio_tag"

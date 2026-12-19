@@ -30,12 +30,6 @@ jobs:
 
       - uses: Homebrew/actions/setup-homebrew@main
 
-      - name: Install and test Arctyx
-        run: |
-          set -euo pipefail
-          brew install karutoh/tap/arctyx
-          brew test karutoh/tap/arctyx
-
       - name: Install Arctyx Studio
         run: |
           set -euo pipefail
