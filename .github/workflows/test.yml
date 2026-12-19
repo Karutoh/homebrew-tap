@@ -1,0 +1,43 @@
+name: Test formulae
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x64
+            os: ubuntu-24.04
+          - name: linux-aarch64
+            os: ubuntu-24.04-arm
+          - name: macos-arm64
+            os: macos-15
+          - name: macos-x64
+            os: macos-15-intel
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Install and test Arctyx
+        run: |
+          set -euo pipefail
+          brew install --formula ./Formula/arctyx.rb
+          brew test arctyx
+
+      - name: Install Arctyx Studio
+        run: |
+          set -euo pipefail
+          brew install --formula ./Formula/arctyx-studio.rb
+          brew test arctyx-studio

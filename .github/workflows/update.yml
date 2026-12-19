@@ -1,0 +1,33 @@
+name: Update formulae
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Regenerate formulae from the latest releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/generate-formulae.sh
+
+      - name: Commit formula updates
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- Formula; then
+            echo "Formulae already match the latest releases."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/arctyx.rb Formula/arctyx-studio.rb
+          git commit -m "Update formulae from the latest Arctyx and Studio releases."
+          git push
