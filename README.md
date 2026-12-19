@@ -1,20 +1,8 @@
 # Homebrew tap
 
-This tap installs the published Arctyx Studio package on macOS and Linux.
+This tap does not publish Arctyx or Arctyx Studio packages.
 
-```bash
-brew install karutoh/tap/arctyx-studio
-```
+Install those tools from the GitHub Releases pages:
 
-Or tap first:
-
-```bash
-brew tap karutoh/tap
-brew install arctyx-studio
-```
-
-Launch Studio with `arctyx-studio`.
-
-Windows packages stay on the [Arctyx Studio](https://github.com/Karutoh/ArctyxStudio/releases) release page.
-
-The update workflow refreshes the Studio formula from the latest GitHub Release.
+- https://github.com/Karutoh/Arctyx/releases
+- https://github.com/Karutoh/ArctyxStudio/releases
